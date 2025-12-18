@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <style>
+        body { 
+            background: #000; 
+            color: #0f0; 
+            font-family: 'Courier New', Courier, monospace; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            overflow: hidden;
+        }
+
+        .cipher-row {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            letter-spacing: 0.6rem;
+            white-space: nowrap;
+            user-select: none;
+            opacity: 0.8;
+        }
+
+        .static {
+            color: #0f0;
+            text-shadow: 0 0 8px #0f0;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="matrix-container"></div>
+
+    <script>
+        const container = document.getElementById('matrix-container');
+        
+        // 1. 乱码库
+        const noise = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        // 2. 配置每一行
+        // speed: 越小越快 (ms)
+        // dir: 1 (向右), -1 (向左)
+        // secrets: {索引: 字符}
+        const rowsConfig = [
+            { speed: 100, dir: 1,  secrets: { 5: "O", 15: "R" } },
+            { speed: 80,  dir: -1, secrets: { 8: "G", 12: "A" } },
+            { speed: 120, dir: 1,  secrets: { 3: "N", 10: "I" } },
+            { speed: 90,  dir: -1, secrets: { 6: "Z", 14: "E" } },
+            { speed: 110, dir: 1,  secrets: { 9: "C", 18: "O" } },
+            { speed: 70,  dir: -1, secrets: { 4: "D", 11: "E" } }
+        ];
+
+        const rowLength = 25; // 每行显示的长度
+
+        // 初始化每一行的偏移量
+        const state = rowsConfig.map(conf => ({ ...conf, offset: 0 }));
+
+        function update() {
+            let html = "";
+            
+            state.forEach((row, rowIndex) => {
+                let rowHtml = `<div class="cipher-row">`;
+                
+                for (let i = 0; i < rowLength; i++) {
+                    if (row.secrets[i]) {
+                        // 静态字符
+                        rowHtml += `<span class="static">${row.secrets[i]}</span>`;
+                    } else {
+                        // 滚动乱码：计算位置时考虑方向
+                        // 使用 Math.abs 处理负数取模的情况
+                        let charIndex = Math.abs(i + row.offset) % noise.length;
+                        rowHtml += `<span>${noise[charIndex]}</span>`;
+                    }
+                }
+                
+                rowHtml += `</div>`;
+                html += rowHtml;
+
+                // 更新该行的偏移量
+                row.offset += row.dir;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // 为每一行设置独立的定时器（如果想让每行速度不一）
+        // 或者使用统一的 requestAnimationFrame 配合时间差
+        setInterval(update, 100); 
+    </script>
+</body>
+</html>
