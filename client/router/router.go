@@ -6,5 +6,7 @@ import (
 )
 
 func RegisterRouters(r *gin.Engine) {
-	r.Any("/api/v1/organization/code", controller.Start)
+	r.GET("/init", controller.InitGame)
+	r.GET("/api/v1/organization/code", controller.Start)
+	r.POST("/requests/generate", controller.Request)
 }

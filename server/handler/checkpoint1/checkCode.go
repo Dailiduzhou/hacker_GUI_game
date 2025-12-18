@@ -31,7 +31,6 @@ func CheckCode(c *gin.Context) {
 
 	code := c.Request.Header.Get("code")
 	if code == "" {
-
 		c.JSON(http.StatusOK, nil)
 		return
 	}
